@@ -1,0 +1,247 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+class Funcionario {
+private:
+    int id;
+    string nome;
+    string cargo;
+    double salario;
+
+public:
+    Funcionario(int i, string n, string c, double s) {
+        id = i;
+        nome = n;
+        cargo = c;
+        salario = s;
+    }
+
+    int getId() {
+        return id;
+    }
+
+    string getNome() {
+        return nome;
+    }
+
+    string getCargo() {
+        return cargo;
+    }
+
+    double getSalario() {
+        return salario;
+    }
+
+    void setSalario(double s) {
+        salario = s;
+    }
+
+    void exibir() {
+        cout << "\nID: " << id;
+        cout << "\nNome: " << nome;
+        cout << "\nCargo: " << cargo;
+        cout << "\nSalario: " << salario << " MT\n";
+    }
+};
+
+class SistemaRH {
+private:
+    vector<Funcionario> funcionarios;
+
+public:
+    void carregarArquivo() {
+        ifstream arquivo("funcionarios.txt");
+
+        if (!arquivo.is_open()) {
+            return;
+        }
+
+        int id;
+        string nome;
+        string cargo;
+        double salario;
+
+        while (arquivo >> id) {
+            arquivo.ignore();
+            getline(arquivo, nome);
+            getline(arquivo, cargo);
+            arquivo >> salario;
+            arquivo.ignore();
+
+            funcionarios.push_back(
+                Funcionario(id, nome, cargo, salario)
+            );
+        }
+
+        arquivo.close();
+    }
+
+    void salvarArquivo() {
+        ofstream arquivo("funcionarios.txt");
+
+        for (unsigned int i = 0; i < funcionarios.size(); i++) {
+            arquivo << funcionarios[i].getId() << endl;
+            arquivo << funcionarios[i].getNome() << endl;
+            arquivo << funcionarios[i].getCargo() << endl;
+            arquivo << funcionarios[i].getSalario() << endl;
+        }
+
+        arquivo.close();
+    }
+
+    void cadastrarFuncionario() {
+        int id;
+        string nome, cargo;
+        double salario;
+
+        cout << "\nID: ";
+        cin >> id;
+        cin.ignore();
+
+        cout << "Nome: ";
+        getline(cin, nome);
+
+        cout << "Cargo: ";
+        getline(cin, cargo);
+
+        cout << "Salario: ";
+        cin >> salario;
+
+        funcionarios.push_back(
+            Funcionario(id, nome, cargo, salario)
+        );
+
+        salvarArquivo();
+
+        cout << "\nFuncionario cadastrado com sucesso!\n";
+    }
+
+    void listarFuncionarios() {
+        if (funcionarios.empty()) {
+            cout << "\nNenhum funcionario cadastrado!\n";
+            return;
+        }
+
+        cout << "\n===== LISTA DE FUNCIONARIOS =====\n";
+
+        for (unsigned int i = 0; i < funcionarios.size(); i++) {
+            funcionarios[i].exibir();
+            cout << "------------------------\n";
+        }
+    }
+
+    void pesquisarFuncionario() {
+        int id;
+
+        cout << "\nDigite o ID: ";
+        cin >> id;
+
+        for (unsigned int i = 0; i < funcionarios.size(); i++) {
+            if (funcionarios[i].getId() == id) {
+                funcionarios[i].exibir();
+                return;
+            }
+        }
+
+        cout << "\nFuncionario nao encontrado!\n";
+    }
+
+    void atualizarSalario() {
+        int id;
+        double novoSalario;
+
+        cout << "\nDigite o ID: ";
+        cin >> id;
+
+        for (unsigned int i = 0; i < funcionarios.size(); i++) {
+            if (funcionarios[i].getId() == id) {
+                cout << "Novo salario: ";
+                cin >> novoSalario;
+
+                funcionarios[i].setSalario(novoSalario);
+
+                salvarArquivo();
+
+                cout << "\nSalario atualizado!\n";
+                return;
+            }
+        }
+
+        cout << "\nFuncionario nao encontrado!\n";
+    }
+
+    void removerFuncionario() {
+        int id;
+
+        cout << "\nDigite o ID: ";
+        cin >> id;
+
+        for (unsigned int i = 0; i < funcionarios.size(); i++) {
+            if (funcionarios[i].getId() == id) {
+                funcionarios.erase(funcionarios.begin() + i);
+
+                salvarArquivo();
+
+                cout << "\nFuncionario removido!\n";
+                return;
+            }
+        }
+
+        cout << "\nFuncionario nao encontrado!\n";
+    }
+};
+
+int main() {
+    SistemaRH sistema;
+    sistema.carregarArquivo();
+
+    int opcao;
+
+    do {
+        cout << "\n===== SISTEMA DE GESTAO DE RH =====";
+        cout << "\n1. Cadastrar Funcionario";
+        cout << "\n2. Listar Funcionarios";
+        cout << "\n3. Pesquisar Funcionario";
+        cout << "\n4. Atualizar Salario";
+        cout << "\n5. Remover Funcionario";
+        cout << "\n0. Sair";
+        cout << "\nOpcao: ";
+        cin >> opcao;
+
+        switch(opcao) {
+            case 1:
+                sistema.cadastrarFuncionario();
+                break;
+
+            case 2:
+                sistema.listarFuncionarios();
+                break;
+
+            case 3:
+                sistema.pesquisarFuncionario();
+                break;
+
+            case 4:
+                sistema.atualizarSalario();
+                break;
+
+            case 5:
+                sistema.removerFuncionario();
+                break;
+
+            case 0:
+                cout << "\nEncerrando sistema...\n";
+                break;
+
+            default:
+                cout << "\nOpcao invalida!\n";
+        }
+
+    } while(opcao != 0);
+
+    return 0;
+}
